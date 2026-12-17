@@ -1,10 +1,10 @@
 package com.devconnect.DevConnect.dto.developer;
 
-import com.devconnect.DevConnect.model.Developer;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import com.devconnect.DevConnect.model.Developer;
 
 public class DeveloperResponseDTO {
 

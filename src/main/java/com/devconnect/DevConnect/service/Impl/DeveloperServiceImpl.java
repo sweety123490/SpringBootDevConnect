@@ -1,4 +1,11 @@
+
 package com.devconnect.DevConnect.service.Impl;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
@@ -6,11 +13,6 @@ import com.devconnect.DevConnect.exception.ResourceNotFoundException;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
-import org.springframework.stereotype.Service;
-
-import javax.swing.text.html.Option;
-import java.util.List;
-import java.util.Optional;
 
 @Service
 public class DeveloperServiceImpl implements DeveloperService {
@@ -22,50 +24,60 @@ public class DeveloperServiceImpl implements DeveloperService {
     }
 
     @Override
-    public List<Developer> getAllDevelopers() {
-        return developerRepository.findAll();
+    @Transactional(readOnly = true)
+    public List<DeveloperResponseDTO> getAllDevelopers() {
+
+        return developerRepository.findAll()
+                .stream()
+                .map(DeveloperResponseDTO::from)
+                .collect(Collectors.toList());
     }
 
     @Override
+    @Transactional(readOnly = true)
     public DeveloperResponseDTO getDeveloperById(Long developerId) {
-        Optional<Developer> developer =  developerRepository.findById(developerId)
+
+        Developer developer = developerRepository.findById(developerId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Developer", "id", developerId
                 ));
 
-        return DeveloperResponseDTO.from(developer.get());
+        return DeveloperResponseDTO.from(developer);
     }
 
     @Override
-    public List<Developer> getDevelopersBySkill(String skill) {
+    @Transactional(readOnly = true)
+    public List<DeveloperResponseDTO> getDevelopersBySkill(String skill) {
 
-        return developerRepository.getDeveloperBySkill(skill);
-
+        return developerRepository.getDeveloperBySkill(skill)
+                .stream()
+                .map(DeveloperResponseDTO::from)
+                .collect(Collectors.toList());
     }
 
     @Override
+    @Transactional
     public DeveloperResponseDTO createDeveloper(
-            CreateDeveloperRequestDTO createDeveloperRequestDTO
-    ) {
+            CreateDeveloperRequestDTO requestDTO) {
 
-        if(developerRepository.existsByEmailOrPhoneNumber(
-                createDeveloperRequestDTO.getEmail(), createDeveloperRequestDTO.getPhoneNumber())) {
+        if (developerRepository.existsByEmailOrPhoneNumber(
+                requestDTO.getEmail(),
+                requestDTO.getPhoneNumber())) {
             return null;
         }
 
-        Developer newDeveloper = new Developer();
-        newDeveloper.setName(createDeveloperRequestDTO.getName());
-        newDeveloper.setEmail(createDeveloperRequestDTO.getEmail());
-        newDeveloper.setPhoneNumber(createDeveloperRequestDTO.getPhoneNumber());
-        newDeveloper.setBio(createDeveloperRequestDTO.getBio());
-        newDeveloper.setLinkedInURL(createDeveloperRequestDTO.getLinkedInUrl());
-        newDeveloper.setGitHubURL(createDeveloperRequestDTO.getGithubUrl());
+        Developer developer = new Developer();
 
+        developer.setName(requestDTO.getName());
+        developer.setEmail(requestDTO.getEmail());
+        developer.setPhoneNumber(requestDTO.getPhoneNumber());
+        developer.setBio(requestDTO.getBio());
+        developer.setLinkedInURL(requestDTO.getLinkedInUrl());
+        developer.setGitHubURL(requestDTO.getGithubUrl());
+        developer.setYearsOfExperience(requestDTO.getYearsOfExperience());
 
-
-        Developer savedDeveloper = developerRepository.save(newDeveloper);
+        Developer savedDeveloper = developerRepository.save(developer);
 
         return DeveloperResponseDTO.from(savedDeveloper);
     }
-
 }

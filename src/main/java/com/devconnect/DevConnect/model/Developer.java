@@ -1,51 +1,54 @@
-package com.devconnect.DevConnect.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import jakarta.persistence.*;
+package com.devconnect.DevConnect.model;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+
 @Entity
 @Table(name = "developers")
-//@IdClass(DeveloperPrimaryKey.class)
 public class Developer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "developer_id",
-            insertable = false)
+    @Column(name = "developer_id", insertable = false)
     private Long developerId;
 
-//    @EmbeddedId
-//    private DeveloperPrimaryKey developerPrimaryKey;
-
-    @Column(name = "developer_name",
-            nullable = false)
+    @Column(name = "developer_name", nullable = false)
     private String name;
 
-    @Column(name = "developer_email",
-            nullable = false,
-            unique = true)
+    @Column(name = "developer_email", nullable = false, unique = true)
     private String email;
 
-    @Column(name = "developer_phone_number",
-            nullable = false,
-            unique = true)
+    @Column(name = "developer_phone_number", nullable = false, unique = true)
     private String phoneNumber;
 
-    @Column(name = "bio",
-            nullable = false)
+    @Column(name = "bio", nullable = false)
     private String bio;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
-            name = "developer_skills",
-            joinColumns = @JoinColumn(name = "developer_id"),
-            inverseJoinColumns = @JoinColumn(name = "skill_id")
+        name = "developer_skills",
+        joinColumns = @JoinColumn(name = "developer_id"),
+        inverseJoinColumns = @JoinColumn(name = "skill_id")
     )
-    private List<Skill> skills;
+    private List<Skill> skills = new ArrayList<>();
 
     @Column(name = "linkedin_url")
     private String linkedInURL;
@@ -53,22 +56,19 @@ public class Developer {
     @Column(name = "github_url")
     private String gitHubURL;
 
-    @Column(name = "created_at",
-            nullable = false,
-            updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "update_at",
-            nullable = false)
+    @Column(name = "update_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    @OneToMany(mappedBy = "developer", fetch =  FetchType.LAZY)
+    @OneToMany(mappedBy = "developer", fetch = FetchType.LAZY)
     @JsonIgnore
-    private List<ProjectMember> projectsEnrolled;
+    private List<ProjectMember> projectsEnrolled = new ArrayList<>();
 
-    @OneToMany(mappedBy = "owner", fetch =  FetchType.LAZY)
+    @OneToMany(mappedBy = "owner", fetch = FetchType.LAZY)
     @JsonIgnore
-    private List<Project> projectsOwned;
+    private List<Project> projectsOwned = new ArrayList<>();
 
     @Column(name = "years_of_experience")
     private Double yearsOfExperience;
@@ -84,9 +84,7 @@ public class Developer {
         this.updatedAt = LocalDateTime.now();
     }
 
-
-
-    public Developer() {} // No arg constructor --> Required by Spring JPA
+    public Developer() {}
 
     public Developer(String name, String email, String phoneNumber) {
         this.name = name;
@@ -106,6 +104,7 @@ public class Developer {
     public String getName() {
         return name;
     }
+
     public void setName(String name) {
         this.name = name;
     }
@@ -113,6 +112,7 @@ public class Developer {
     public String getEmail() {
         return email;
     }
+
     public void setEmail(String email) {
         this.email = email;
     }
@@ -120,34 +120,36 @@ public class Developer {
     public String getPhoneNumber() {
         return phoneNumber;
     }
+
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
     }
+
     public String getBio() {
         return bio;
     }
+
     public void setBio(String bio) {
         this.bio = bio;
     }
+
     public List<Skill> getSkills() {
         return skills;
     }
 
     public void addSkills(List<Skill> skills) {
-        if(this.skills == null) {
+        if (this.skills == null) {
             this.skills = new ArrayList<>();
         }
-
         this.skills.addAll(skills);
     }
 
     public void addSkill(Skill skill) {
-        if(this.skills == null) {
+        if (this.skills == null) {
             this.skills = new ArrayList<>();
         }
         this.skills.add(skill);
     }
-
 
     public String getLinkedInURL() {
         return linkedInURL;
@@ -202,6 +204,6 @@ public class Developer {
     }
 
     public int getActiveProjectCount() {
-        return projectsOwned.size();
+        return projectsOwned == null ? 0 : projectsOwned.size();
     }
 }
